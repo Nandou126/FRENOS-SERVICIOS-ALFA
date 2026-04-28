@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRENOS SERVICIO ALFA</title>
+    <!-- Fuentes y Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y RESET --- */
+        :root {
+            --bg-color: #f4f6f9;
+            --primary-blue: #003366; /* Azul corporativo profundo */
+            --primary-blue-hover: #002244;
+            --accent-yellow: #ffcc00; /* Amarillo vibrante */
+            --accent-yellow-hover: #e6b800;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --white: #ffffff;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 20px rgba(0,0,0,0.08);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        nav {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.8rem;
+        }
+
+        .nav-icon {
+            cursor: pointer;
+            font-size: 1.3rem;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-icon:hover {
+            color: var(--accent-yellow);
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+            font-size: 0.75rem;
+            font-weight: 700;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- CONTENEDORES Y VISTAS (SPA) --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- INICIO Y BÚSQUEDA --- */
+        .hero {
+            text-align: center;
+            padding: 4rem 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        .hero p {
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 3rem auto;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1.2rem 1.5rem 1.2rem 3.5rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            box-shadow: var(--shadow-md);
+            outline: none;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        .search-bar:focus {
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.2rem;
+        }
+
+        /* Categorías */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .category-btn {
+            background-color: var(--white);
+            border: 1px solid transparent;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        /* --- CATÁLOGO DE PRODUCTOS --- */
+        .section-title {
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--accent-yellow);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-8px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 4rem;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-img {
+            opacity: 1;
+            transform: scale(1.02);
+        }
+
+        .product-code {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.9);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary-blue);
+            line-height: 1.3;
+        }
+
+        .product-vehicle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .product-prices {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 1.2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .price-minor {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .price-minor span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 400;
+            display: block;
+        }
+
+        .price-major {
+            font-size: 1rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .price-major span {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            font-weight: 400;
+            display: block;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            width: 100%;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-yellow {
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+        }
+
+        .btn-yellow:hover {
+            background-color: var(--accent-yellow-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 204, 0, 0.4);
+        }
+
+        .btn-blue {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-blue:hover {
+            background-color: var(--primary-blue-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 51, 102, 0.3);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* --- DETALLE DE PRODUCTO --- */
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .back-btn:hover {
+            color: var(--primary-blue);
+            transform: translateX(-5px);
+        }
+
+        .detail-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .detail-card {
+                flex-direction: column;
+                padding: 1.5rem;
+            }
+        }
+
+        .detail-img {
+            flex: 1;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: var(--border-radius);
+            min-height: 350px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            color: var(--primary-blue);
+            opacity: 0.9;
+        }
+
+        .detail-info {
+            flex: 1.2;
+        }
+
+        .detail-info h2 {
+            color: var(--primary-blue);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-code {
+            display: inline-block;
+            background: var(--bg-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-desc {
+            color: var(--text-dark);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+        
+        .detail-vehicle {
+            background: #eef2f5;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-blue);
+            margin-bottom: 2rem;
+        }
+        
+        .detail-vehicle i {
+            color: var(--primary-blue);
+            margin-right: 0.5rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 500px) {
+            .detail-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* --- CARRITO / CHECKOUT --- */
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cart-items-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .cart-item-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .cart-item-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 1.5rem;
+        }
+
+        .cart-item-info h4 {
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+        }
+        
+        .cart-item-info p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .cart-item-remove {
+            color: #e74c3c;
+            cursor: pointer;
+            background: rgba(231, 76, 60, 0.1);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .cart-item-remove:hover {
+            background: #e74c3c;
+            color: var(--white);
+        }
+
+        .checkout-box {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 100px;
+        }
+        
+        .checkout-box h3 {
+            margin-bottom: 1.5rem;
+            color: var(--primary-blue);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--bg-color);
+        }
+        
+        .form-group input:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .cart-summary {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #eee;
+        }
+
+        .cart-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--primary-blue);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        /* --- HISTORIAL --- */
+        .history-list {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .history-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-term {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+        
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* --- MODALES (Glassmorphism) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 51, 102, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .modal-content i.success-icon {
+            font-size: 4rem;
+            color: #2ecc71;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content h3 {
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .modal-content p {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .star {
+            color: #ddd;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .star.active, .star:hover, .star:hover ~ .star {
+            color: var(--accent-yellow);
+        }
+        
+        /* ADMIN PANEL MOCK */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-top: 1rem;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .admin-table th {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .admin-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #eef2f5;
+            color: var(--primary-blue);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <nav>
+        <div class="logo" onclick="navigateTo('home')">
+            <i class="fa-solid fa-car-burst"></i>
+            ALFA<span style="font-weight:300; font-size:1rem;">FRENOS</span>
+        </div>
+        <div class="nav-icons">
+            <div class="nav-icon" onclick="navigateTo('search')" title="Buscar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div class="nav-icon" onclick="navigateTo('history')" title="Mis Búsquedas">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div class="nav-icon" onclick="navigateTo('cart')" title="Carrito">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <div class="cart-count" id="cartCount">0</div>
+            </div>
+            <div class="nav-icon" onclick="adminLogin()" title="Administración">
+                <i class="fa-solid fa-user-gear"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- VISTA: INICIO / BÚSQUEDA -->
+        <div id="view-home" class="view active">
+            <div class="hero">
+                <h1>Encuentra el Freno Exacto</h1>
+                <p>Calidad, seguridad y el mejor precio para tu vehículo.</p>
+                
+                <div class="search-container">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <input type="text" id="searchInput" class="search-bar" placeholder="Busca por código o vehículo (Ej: F-101, Hilux)..." onkeyup="handleSearch()">
+                </div>
+
+                <div class="categories">
+                    <button class="category-btn active" onclick="filterCategory('Todos')">
+                        <i class="fa-solid fa-list"></i> Todos
+                    </button>
+                    <button class="category-btn" onclick="filterCategory('Pastillas')">
+                        <i class="fa-solid fa-square"></i> Pastillas
+                    </button>
+                    <button class="category-btn" onclick="filterCategory('Discos')">
+                        <i class="fa-solid fa-circle-notch"></i> Discos
+                    </button>
+                    <button class="category-btn" onclick="filterCategory('Tambores')">
+                        <i class="fa-solid fa-database"></i> Tambores
+                    </button>
+                    <button class="category-btn" onclick="filterCategory('Zapatas')">
+                        <i class="fa-solid fa-shoe-prints"></i> Zapatas
+                    </button>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="resultsTitle">Catálogo de Productos</h2>
+            <div class="product-grid" id="productGrid">
+                <!-- Productos renderizados por JS -->
+            </div>
+        </div>
+
+        <!-- VISTA: DETALLE DE PRODUCTO -->
+        <div id="view-detail" class="view">
+            <button class="back-btn" onclick="navigateTo('home')">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Catálogo
+            </button>
+            <div id="productDetailContainer">
+                <!-- Detalle renderizado por JS -->
+            </div>
+        </div>
+
+        <!-- VISTA: CARRITO Y CHECKOUT -->
+        <div id="view-cart" class="view">
+            <h2 class="section-title">Tu Pedido</h2>
+            
+            <div id="cartContent" class="cart-layout">
+                <!-- Contenedor izquierdo: Items -->
+                <div class="cart-items-container" id="cartItemsList">
+                    <!-- Items renderizados por JS -->
+                </div>
+
+                <!-- Contenedor derecho: Checkout -->
+                <div class="checkout-box">
+                    <h3>Resumen y Contacto</h3>
+                    <div class="form-group">
+                        <label for="clientName">Nombre o Empresa *</label>
+                        <input type="text" id="clientName" placeholder="Ej: Taller Martínez">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientPhone">WhatsApp *</label>
+                        <input type="tel" id="clientPhone" placeholder="Ej: +51 987654321">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientCity">Ciudad *</label>
+                        <input type="text" id="clientCity" placeholder="Ej: Lima">
+                    </div>
+                    
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <span>Total (Ref.):</span>
+                            <span id="cartTotalPrice">$0.00</span>
+                        </div>
+                        <button class="btn btn-yellow" onclick="sendWhatsAppOrder()">
+                            <i class="fa-brands fa-whatsapp" style="font-size:1.2rem"></i> Enviar Pedido
+                        </button>
+                        <p style="font-size: 0.75rem; color: #888; margin-top: 1rem; text-align: center;">
+                            * El pago no se realiza por aquí. Enviaremos tu pedido a un asesor para coordinar la entrega.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA: HISTORIAL -->
+        <div id="view-history" class="view">
+            <h2 class="section-title">Tus Búsquedas Recientes</h2>
+            <div class="history-list" id="historyList">
+                <!-- Historial renderizado por JS -->
+            </div>
+        </div>
+        
+        <!-- VISTA: ADMIN -->
+        <div id="view-admin" class="view">
+            <button class="back-btn" onclick="navigateTo('home')">
+                <i class="fa-solid fa-arrow-left"></i> Volver a la Tienda
+            </button>
+            <h2 class="section-title">Panel de Administración</h2>
+            <p>Gestión de inventario simulada (Local Storage).</p>
+            <br>
+            <button class="btn btn-blue" style="width: auto;" onclick="alert('Función de agregar producto en desarrollo.')">
+                <i class="fa-solid fa-plus"></i> Nuevo Producto
+            </button>
+            
+            <table class="admin-table" id="adminTable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Categoría</th>
+                        <th>Stock</th>
+                        <th>P. Menor</th>
+                        <th>P. Mayor</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Filas renderizadas por JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- MODAL DE CALIFICACIÓN -->
+    <div class="modal-overlay" id="ratingModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <i class="fa-solid fa-circle-check success-icon"></i>
+            <h3>¡Pedido Preparado!</h3>
+            <p>Hemos abierto WhatsApp para que envíes tu pedido a FRENOS ALFA.</p>
+            <p style="font-size: 0.9rem; font-weight: 600;">¿Qué te pareció la experiencia en nuestra web?</p>
+            
+            <div class="stars" id="starContainer">
+                <i class="fa-solid fa-star star" data-val="1"></i>
+                <i class="fa-solid fa-star star" data-val="2"></i>
+                <i class="fa-solid fa-star star" data-val="3"></i>
+                <i class="fa-solid fa-star star" data-val="4"></i>
+                <i class="fa-solid fa-star star" data-val="5"></i>
+            </div>
+            
+            <button class="btn btn-blue" onclick="submitRating()">Enviar Calificación</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS LÓGICA DE APLICACIÓN -->
+    <script>
+        // --- 1. DATOS INICIALES (MOCK) ---
+        const seedProducts = [
+            { id: 1, codigo: "P-101X", descripcion: "Pastillas de Freno Cerámicas Premium", vehiculo: "Toyota Hilux 2016-2023", precio_menor: 45.00, precio_mayor: 35.00, categoria: "Pastillas", stock: 20, icon: "fa-square" },
+            { id: 2, codigo: "D-205V", descripcion: "Disco de Freno Ventilado Delantero", vehiculo: "Nissan Sentra 2013-2019", precio_menor: 60.00, precio_mayor: 48.00, categoria: "Discos", stock: 15, icon: "fa-circle-notch" },
+            { id: 3, codigo: "Z-302T", descripcion: "Zapatas de Freno Traseras", vehiculo: "Kia Rio 2012-2017", precio_menor: 30.00, precio_mayor: 22.00, categoria: "Zapatas", stock: 30, icon: "fa-shoe-prints" },
+            { id: 4, codigo: "P-105S", descripcion: "Pastillas de Freno Semimetálicas", vehiculo: "Hyundai Tucson 2016-2021", precio_menor: 40.00, precio_mayor: 32.00, categoria: "Pastillas", stock: 25, icon: "fa-square" },
+            { id: 5, codigo: "T-401X", descripcion: "Tambor de Freno Trasero F50", vehiculo: "Chevrolet Spark 2011-2015", precio_menor: 35.00, precio_mayor: 28.00, categoria: "Tambores", stock: 10, icon: "fa-database" },
+            { id: 6, codigo: "P-110C", descripcion: "Pastillas de Freno Altas Prestaciones", vehiculo: "Ford Ranger 2018-2023", precio_menor: 55.00, precio_mayor: 45.00, categoria: "Pastillas", stock: 18, icon: "fa-square" }
+        ];
+
+        // --- 2. ESTADO GLOBAL ---
+        let products = [];
+        let cart = [];
+        let searchHistory = [];
+        let currentCategory = 'Todos';
+
+        // --- 3. INICIALIZACIÓN ---
+        function initApp() {
+            // Cargar productos de localStorage o usar semilla
+            const storedProducts = localStorage.getItem('alfa_products');
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+            } else {
+                products = seedProducts;
+                localStorage.setItem('alfa_products', JSON.stringify(products));
+            }
+
+            // Cargar carrito
+            const storedCart = localStorage.getItem('alfa_cart');
+            if (storedCart) cart = JSON.parse(storedCart);
+
+            // Cargar historial
+            const storedHistory = localStorage.getItem('alfa_history');
+            if (storedHistory) searchHistory = JSON.parse(storedHistory);
+
+            updateCartBadge();
+            renderProducts(products);
+        }
+
+        // --- 4. RENDERIZADO DE PRODUCTOS ---
+        function renderProducts(items) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
+                                    <i class="fa-solid fa-box-open"></i>
+                                    <h3>No se encontraron productos</h3>
+                                    <p>Intenta con otro código o vehículo.</p>
+                                  </div>`;
+                return;
+            }
+
+            items.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-code">${prod.codigo}</div>
+                    <div class="product-img" onclick="viewProductDetail(${prod.id})">
+                        <i class="fa-solid ${prod.icon}"></i>
+                    </div>
+                    <div class="product-title" onclick="viewProductDetail(${prod.id})">${prod.descripcion}</div>
+                    <div class="product-vehicle"><i class="fa-solid fa-car"></i> ${prod.vehiculo}</div>
+                    <div class="product-prices">
+                        <div class="price-minor">
+                            <span>Precio Detalle</span>
+                            $${prod.precio_menor.toFixed(2)}
+                        </div>
+                        <div class="price-major">
+                            <span>Precio Mayor (>6)</span>
+                            $${prod.precio_mayor.toFixed(2)}
+                        </div>
+                    </div>
+                    <button class="btn btn-yellow" onclick="addToCart(${prod.id}); event.stopPropagation();">
+                        <i class="fa-solid fa-cart-plus"></i> Añadir al Pedido
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 5. BÚSQUEDA Y FILTROS ---
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Guardar en historial si es una búsqueda de más de 3 letras al presionar enter
+            if(event && event.key === 'Enter' && query.length > 2) {
+                saveSearchHistory(query);
+            }
+
+            const filtered = products.filter(p => 
+                (currentCategory === 'Todos' || p.categoria === currentCategory) &&
+                (p.codigo.toLowerCase().includes(query) || 
+                 p.vehiculo.toLowerCase().includes(query) ||
+                 p.descripcion.toLowerCase().includes(query))
+            );
+            
+            document.getElementById('resultsTitle').innerText = query ? `Resultados para "${query}"` : 'Catálogo de Productos';
+            renderProducts(filtered);
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            
+            // Actualizar UI de botones
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText.includes(cat)) btn.classList.add('active');
+            });
+
+            handleSearch(); // Re-aplicar búsqueda actual con nueva categoría
+        }
+
+        function saveSearchHistory(term) {
+            if(!searchHistory.includes(term)) {
+                searchHistory.unshift(term);
+                if(searchHistory.length > 10) searchHistory.pop();
+                localStorage.setItem('alfa_history', JSON.stringify(searchHistory));
+            }
+        }
+
+        // --- 6. NAVEGACIÓN SPA ---
+        function navigateTo(viewId) {
+            // Ocultar todas
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            // Mostrar solicitada
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            window.scrollTo(0, 0);
+
+            if (viewId === 'cart') renderCart();
+            if (viewId === 'history') renderHistory();
+            if (viewId === 'admin') renderAdmin();
+        }
+
+        function viewProductDetail(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            const container = document.getElementById('productDetailContainer');
+            container.innerHTML = `
+                <div class="detail-card">
+                    <div class="detail-img">
+                        <i class="fa-solid ${prod.icon}"></i>
+                    </div>
+                    <div class="detail-info">
+                        <div class="detail-code">CÓDIGO: ${prod.codigo}</div>
+                        <h2>${prod.descripcion}</h2>
+                        <div class="badge" style="display:inline-block; margin-bottom:1rem;">${prod.categoria}</div>
+                        
+                        <div class="detail-vehicle">
+                            <strong>Aplicación:</strong><br>
+                            <i class="fa-solid fa-car"></i> ${prod.vehiculo}
+                        </div>
+                        
+                        <p class="detail-desc">
+                            Repuesto automotriz de alta calidad garantizada por FRENOS SERVICIO ALFA. 
+                            Diseñado específicamente para ajustarse a las especificaciones OEM de su vehículo, 
+                            asegurando un frenado eficiente y seguro en todo momento.
+                        </p>
+                        
+                        <div class="product-prices" style="margin-bottom: 2rem;">
+                            <div class="price-minor" style="font-size:1.8rem">
+                                <span>Menudeo</span>
+                                $${prod.precio_menor.toFixed(2)}
+                            </div>
+                            <div class="price-major" style="font-size:1.4rem">
+                                <span>Mayorista (Caja)</span>
+                                $${prod.precio_mayor.toFixed(2)}
+                            </div>
+                        </div>
+
+                        <div class="detail-actions">
+                            <button class="btn btn-yellow" onclick="addToCart(${prod.id})">
+                                <i class="fa-solid fa-cart-plus"></i> Añadir al Pedido
+                            </button>
+                            <button class="btn btn-outline" onclick="navigateTo('cart')">
+                                Ver mi pedido
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            navigateTo('detail');
+        }
+
+        // --- 7. CARRITO DE COMPRAS ---
+        function addToCart(id) {
+            const prod = products.find(p => p.id === id);
+            // Verificar si ya existe, si sí, aumentar cantidad (simplificado para el mock)
+            const exist = cart.find(item => item.id === id);
+            if(exist) {
+                exist.cantidad += 1;
+            } else {
+                cart.push({ ...prod, cantidad: 1 });
+            }
+            
+            saveCart();
+            updateCartBadge();
+            
+            // Feedback visual sutil (animar icono carrito)
+            const cartIcon = document.querySelector('.fa-cart-shopping');
+            cartIcon.style.transform = 'scale(1.4)';
+            setTimeout(() => cartIcon.style.transform = 'scale(1)', 200);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+            updateCartBadge();
+            renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('alfa_cart', JSON.stringify(cart));
+        }
+
+        function updateCartBadge() {
+            document.getElementById('cartCount').innerText = cart.reduce((acc, item) => acc + item.cantidad, 0);
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartItemsList');
+            const priceEl = document.getElementById('cartTotalPrice');
+            const cartContent = document.getElementById('cartContent');
+
+            if (cart.length === 0) {
+                cartContent.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <h3>Tu pedido está vacío</h3>
+                        <p>Agrega algunos repuestos desde el catálogo.</p>
+                        <br>
+                        <button class="btn btn-blue" style="max-width:200px; margin:0 auto;" onclick="navigateTo('home')">Ir al Catálogo</button>
+                    </div>`;
+                return;
+            }
+
+            // Restaurar layout si estaba vacío
+            if(!document.querySelector('.checkout-box')) {
+                // Truco rápido: recargar vista para re-renderizar estructura HTML
+                location.reload(); 
+            }
+
+            list.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                // Lógica de precio: si cantidad >= 6 usar precio mayor
+                const precioUnidad = item.cantidad >= 6 ? item.precio_mayor : item.precio_menor;
+                const subtotal = precioUnidad * item.cantidad;
+                total += subtotal;
+
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+                    <div class="cart-item-details">
+                        <div class="cart-item-icon"><i class="fa-solid ${item.icon}"></i></div>
+                        <div class="cart-item-info">
+                            <h4>${item.codigo}</h4>
+                            <p>${item.descripcion}</p>
+                            <p style="font-weight:600; margin-top:5px">Cant: ${item.cantidad} x $${precioUnidad.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="cart-item-price">$${subtotal.toFixed(2)}</div>
+                        <br>
+                        <div class="cart-item-remove" onclick="removeFromCart(${item.id})" title="Eliminar">
+                            <i class="fa-solid fa-trash"></i>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+
+            priceEl.innerText = `$${total.toFixed(2)}`;
+        }
+
+        // --- 8. ENVÍO POR WHATSAPP ---
+        function sendWhatsAppOrder() {
+            const name = document.getElementById('clientName').value;
+            const phone = document.getElementById('clientPhone').value;
+            const city = document.getElementById('clientCity').value;
+
+            if(!name || !phone || !city) {
+                alert("Por favor, completa Nombre, WhatsApp y Ciudad para enviar el pedido.");
+                return;
+            }
+
+            let message = `*NUEVO PEDIDO - FRENOS ALFA*%0A`;
+            message += `------------------------%0A`;
+            message += `*Cliente:* ${name}%0A`;
+            message += `*Ciudad:* ${city}%0A`;
+            message += `*Teléfono:* ${phone}%0A`;
+            message += `------------------------%0A`;
+            
+            let total = 0;
+            cart.forEach(item => {
+                const precio = item.cantidad >= 6 ? item.precio_mayor : item.precio_menor;
+                total += precio * item.cantidad;
+                message += `- ${item.cantidad}x [${item.codigo}] ${item.descripcion} ($${(precio * item.cantidad).toFixed(2)})%0A`;
+            });
+
+            message += `------------------------%0A`;
+            message += `*TOTAL ESTIMADO: $${total.toFixed(2)}*%0A`;
+
+            // Número de la empresa FRENOS ALFA (Mock)
+            const companyPhone = "51999999999"; 
+            const url = `https://wa.me/${companyPhone}?text=${message}`;
+
+            // Abrir WhatsApp
+            window.open(url, '_blank');
+
+            // Limpiar carrito
+            cart = [];
+            saveCart();
+            updateCartBadge();
+            renderCart();
+
+            // Mostrar modal de calificación después de 2 segundos
+            setTimeout(() => {
+                document.getElementById('ratingModal').classList.add('active');
+            }, 2000);
+        }
+
+        // --- 9. HISTORIAL ---
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+
+            if (searchHistory.length === 0) {
+                list.innerHTML = `<p class="empty-state">No tienes búsquedas recientes.</p>`;
+                return;
+            }
+
+            searchHistory.forEach(term => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <span class="history-term"><i class="fa-solid fa-clock"></i> ${term}</span>
+                    <button class="btn btn-outline" style="padding: 0.3rem 1rem; width:auto; font-size:0.8rem" 
+                            onclick="document.getElementById('searchInput').value='${term}'; navigateTo('home'); handleSearch();">
+                        Buscar de nuevo
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- 10. MODAL Y CALIFICACIÓN ---
+        function closeModal() {
+            document.getElementById('ratingModal').classList.remove('active');
+        }
+
+        // Estrellas interactivas
+        const stars = document.querySelectorAll('.star');
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                stars.forEach(s => s.classList.remove('active'));
+                this.classList.add('active');
+                let prev = this.previousElementSibling;
+                while(prev) {
+                    prev.classList.add('active');
+                    prev = prev.previousElementSibling;
+                }
+            });
+        });
+
+        function submitRating() {
+            alert("¡Gracias por tu feedback! Nos ayuda a mejorar.");
+            closeModal();
+            navigateTo('home');
+        }
+
+        // --- 11. PANEL ADMIN (MOCK) ---
+        function adminLogin() {
+            const user = prompt("Usuario Administrador:");
+            if (user === "admin") {
+                const pass = prompt("Contraseña:");
+                if (pass === "admin") {
+                    navigateTo('admin');
+                } else {
+                    alert("Contraseña incorrecta.");
+                }
+            }
+        }
+
+        function renderAdmin() {
+            const tbody = document.querySelector('#adminTable tbody');
+            tbody.innerHTML = '';
+            
+            products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.codigo}</strong></td>
+                    <td>${p.descripcion}</td>
+                    <td><span class="badge">${p.categoria}</span></td>
+                    <td>${p.stock} unid.</td>
+                    <td>$${p.precio_menor.toFixed(2)}</td>
+                    <td>$${p.precio_mayor.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-blue" style="padding: 0.4rem; font-size: 0.8rem;" onclick="alert('Función de edición en desarrollo')"><i class="fa-solid fa-pen"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Iniciar
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
